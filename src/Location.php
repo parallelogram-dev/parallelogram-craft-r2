@@ -24,7 +24,7 @@ final readonly class Location
 
     public function hasUrls(): bool
     {
-        return '' !== $this->publicBaseUrl;
+        return null !== $this->rootUrl();
     }
 
     /**

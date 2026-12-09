@@ -77,6 +77,19 @@ final class FsTest extends TestCase
         ]);
     }
 
+    /**
+     * Craft's environment parser assigns the variable's value, null when it
+     * is unset, back to the setting while validating.
+     */
+    #[Test]
+    public function acceptsNullWhileValidating(): void
+    {
+        $fs         = self::fs();
+        $fs->bucket = null;
+
+        static::assertSame('', $fs->location()->bucket);
+    }
+
     #[Test]
     public function checksRequiredSettingsAfterResolvingReferences(): void
     {

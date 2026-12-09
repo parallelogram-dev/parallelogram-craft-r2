@@ -64,6 +64,7 @@ final class LocationTest extends TestCase
     public function hasUrlsOnlyWithABaseUrl(): void
     {
         static::assertFalse((new Location('bucket'))->hasUrls());
+        static::assertFalse((new Location('bucket', publicBaseUrl: '/'))->hasUrls());
         static::assertTrue((new Location('bucket', publicBaseUrl: 'https://cdn.example.test'))->hasUrls());
     }
 

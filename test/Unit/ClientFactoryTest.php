@@ -130,4 +130,26 @@ final class ClientFactoryTest extends TestCase
             (string) $handler->lastRequest()->getUri(),
         );
     }
+
+    /**
+     * The SDK's default would add the checksum R2 rejects, so the test above
+     * is checking something.
+     */
+    #[Test]
+    public function wouldSendAChecksumWithTheSdkDefault(): void
+    {
+        $handler = new RecordingHandler();
+        $client  = (new ClientFactory([
+            'handler'                      => $handler,
+            'request_checksum_calculation' => 'when_supported',
+        ]))->create(AccountFactory::make());
+
+        $client->putObject([
+            'Bucket' => 'tempo',
+            'Key'    => 'uploads/photo.jpg',
+            'Body'   => 'bytes',
+        ]);
+
+        static::assertNotSame([], self::checksumHeaders($handler->lastRequest()));
+    }
 }

@@ -70,9 +70,9 @@ Then create a volume on the filesystem as usual. For image variants made by Para
 ## How it talks to R2
 
 - Requests use **path-style** addressing (`https://<accountId>.r2.cloudflarestorage.com/<bucket>/<key>`), so the bucket is never a hostname.
-- Integrity checksums are only calculated or checked **where S3 requires them**. Since early 2025 the AWS SDK adds a CRC checksum to every upload by default, and R2 rejects it. Older SDKs that don't know the setting ignore it and never sent the checksum.
+- Integrity checksums are only calculated or checked **where S3 requires them**. Since early 2025 the AWS SDK adds a CRC checksum to every upload by default, and R2 rejects it.
 - R2 has **no object ACLs**. The ACL that Flysystem and the SDK put on every upload and copy is dropped before the request is built, a file's visibility is answered without asking R2, and changing it does nothing. Whether files are public is decided by the bucket's custom domain, not per file.
-- There is no CDN to invalidate: Cloudflare caches the custom domain itself, and Craft's asset URLs change when a file is replaced.
+- Nothing is purged from Cloudflare's cache when a file changes; the plugin only talks to the bucket. Cloudflare caches the custom domain by the zone's cache rules, so either turn on Craft's `revAssetUrls` setting, which adds the file's modification time to asset URLs so a replaced file gets a new one, or purge the domain yourself.
 
 ## Development
 
@@ -81,7 +81,7 @@ composer install
 composer check
 ```
 
-`composer check` runs `mago fmt --check`, `mago lint`, `mago analyze` and the unit tests. `composer validate --no-plugins` checks `composer.json`; with plugins loaded, Craft's plugin installer trips over Composer's path handling on this command.
+`composer check` runs `mago fmt --check`, `mago lint`, `mago analyze` and the unit tests. Check `composer.json` with `composer validate --no-plugins`: when the root package is itself a Craft plugin, `craftcms/plugin-installer` 1.6.0 fails while registering it under Composer 2.10 (`findShortestPathCode` is given a relative vendor path), before `validate` runs.
 
 ### What the unit tests cover
 
@@ -91,7 +91,7 @@ Everything that doesn't need a running Craft: the endpoint from the account ID o
 
 There is no Craft sandbox on the development machine yet, so these are not tested and should be, in a Craft integration suite like the one Parallelogram Images runs from its sandbox project:
 
-- The type appears under Settings → Filesystems and its settings form renders and saves, with the parsed-value checks `EnvAttributeParserBehavior` adds to validation.
+- The type appears under Settings → Filesystems and its settings form renders and saves, with the parsed-value checks `EnvAttributeParserBehavior` adds to validation, including a setting whose variable is unset (the behaviour assigns null, which is why the settings are nullable).
 - Against a real bucket: upload (including a file over 16 MB, which the SDK sends as a multipart upload), rename (CopyObject then delete), move between folders, `deleteDirectory` (DeleteObjects), and that Craft's asset URLs come out as `https://cdn.example.com/<subfolder>/<path>`.
 - Image transforms and indexing on an R2 volume.
 

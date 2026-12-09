@@ -22,10 +22,12 @@ use function trim;
 /**
  * A Cloudflare R2 bucket, or a subfolder of one, as a Craft filesystem.
  *
- * Every setting may reference an environment variable. Files have URLs only
- * when a public base URL (the bucket's custom domain) is set, and Craft's own
- * URL settings are hidden in favour of it. R2 has no object ACLs, so nothing
- * is sent about visibility and there is no CDN to invalidate.
+ * Every setting may reference an environment variable, and is nullable
+ * because validation briefly replaces it with the variable's value, which is
+ * null when the variable is unset. Files have URLs only when a public base
+ * URL (the bucket's custom domain) is set, and Craft's own URL settings are
+ * hidden in favour of it. R2 has no object ACLs, so nothing is sent about
+ * visibility and there is no CDN to invalidate.
  *
  * @api
  */
@@ -35,36 +37,36 @@ final class Fs extends FlysystemFs
 
     protected static bool $showUrlSetting = false;
 
-    public string $accessKeyId = '';
+    public ?string $accessKeyId = '';
 
     /**
      * Needed unless an endpoint is set: it names the account's R2 endpoint.
      */
-    public string $accountId = '';
+    public ?string $accountId = '';
 
-    public string $bucket = '';
+    public ?string $bucket = '';
 
     /**
      * An S3 endpoint to use instead of `https://{accountId}.r2.cloudflarestorage.com`,
      * e.g. the account's EU jurisdiction endpoint.
      */
-    public string $endpoint = '';
+    public ?string $endpoint = '';
 
     /**
      * The bucket's custom domain, e.g. `https://cdn.example.com`. Files have
      * no URLs while it is empty.
      */
-    public string $publicBaseUrl = '';
+    public ?string $publicBaseUrl = '';
 
-    public string $region = Account::DEFAULT_REGION;
+    public ?string $region = Account::DEFAULT_REGION;
 
-    public string $secretAccessKey = '';
+    public ?string $secretAccessKey = '';
 
     /**
      * A folder within the bucket to treat as this filesystem's root, e.g.
      * `uploads`. It is added to the public base URL.
      */
-    public string $subfolder = '';
+    public ?string $subfolder = '';
 
     #[Override]
     public static function displayName(): string
@@ -72,7 +74,7 @@ final class Fs extends FlysystemFs
         return 'Cloudflare R2';
     }
 
-    private static function parsed(string $value): string
+    private static function parsed(?string $value): string
     {
         $parsed = App::parseEnv($value);
 
@@ -206,7 +208,7 @@ final class Fs extends FlysystemFs
     {
         $rules   = parent::defineRules();
         $rules[] = [['accessKeyId', 'secretAccessKey', 'bucket'], 'required'];
-        $rules[] = ['accountId', 'required', 'when' => static fn(self $fs): bool => '' === trim($fs->endpoint)];
+        $rules[] = ['accountId', 'required', 'when' => static fn(self $fs): bool => '' === self::parsed($fs->endpoint)];
 
         return $rules;
     }
