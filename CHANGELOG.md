@@ -1,6 +1,6 @@
 # Release Notes for Parallelogram R2
 
-## 0.1.0 - Unreleased
+## 0.1.0 - 2026-12-09
 
 ### Added
 - A **Cloudflare R2** filesystem type for Craft CMS 5 volumes, built on `craftcms/flysystem` and the AWS SDK's S3 client. Settings: account ID, access key ID, secret access key, bucket, subfolder, public base URL, endpoint and region, every one of which may reference an environment variable.

@@ -12,25 +12,12 @@ It exists because the official Amazon S3 plugin has no custom endpoint setting, 
 
 ## Installation
 
-The plugin is installed from its GitHub repository. In your project's `composer.json`, add the repository alongside the other Parallelogram plugins, then require it:
-
-```json
-"repositories": [
-    {
-        "name": "parallelogram-r2",
-        "type": "vcs",
-        "url": "git@github.com:parallelogram-dev/parallelogram-craft-r2.git",
-        "no-api": true
-    }
-]
-```
+The package is on Packagist:
 
 ```bash
 composer require parallelogram/craft-r2:^0.1
 php craft plugin/install p-r2
 ```
-
-Until a version is tagged, require `dev-main` instead of `^0.1`.
 
 ## Setting up R2
 
