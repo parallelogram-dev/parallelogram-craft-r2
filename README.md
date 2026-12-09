@@ -87,13 +87,16 @@ composer check
 
 Everything that doesn't need a running Craft: the endpoint from the account ID or an override, the key prefix and root URL from the subfolder and base URL, resolving environment references in the settings, the S3 client configuration, and, through a recording SDK handler, that uploads and copies go to the right path-style URL with no ACL or checksum headers.
 
-### Still to test against Craft (TODO)
+### Checked by hand against a real bucket
 
-There is no Craft sandbox on the development machine yet, so these are not tested and should be, in a Craft integration suite like the one Parallelogram Images runs from its sandbox project:
+From a Craft 5.12 site's console, against an R2 bucket (2026-12-09): the type registers; validation with an unset variable reports "cannot be blank"; the settings form renders; and through the filesystem API: write, read, size, date, `createDirectory`, `copyFile`, `renameFile`, `renameDirectory`, a 20 MB `writeFileFromStream` (a multipart upload), `getFileStream`, `deleteFile`, `deleteDirectory` and listing. Through Craft itself: uploading an asset into a volume on the filesystem, its URL under the base URL and subfolder, a native image transform written to a second filesystem on the same bucket, and a hard delete removing both files.
 
-- The type appears under Settings → Filesystems and its settings form renders and saves, with the parsed-value checks `EnvAttributeParserBehavior` adds to validation, including a setting whose variable is unset (the behaviour assigns null, which is why the settings are nullable).
-- Against a real bucket: upload (including a file over 16 MB, which the SDK sends as a multipart upload), rename (CopyObject then delete), move between folders, `deleteDirectory` (DeleteObjects), and that Craft's asset URLs come out as `https://cdn.example.com/<subfolder>/<path>`.
-- Image transforms and indexing on an R2 volume.
+### Still to test (TODO)
+
+These should become a Craft integration suite like the one Parallelogram Images runs from its sandbox project, rather than a one-off script:
+
+- Saving the settings form from the control panel, and the parsed-value checks `EnvAttributeParserBehavior` adds to validation.
+- Asset indexing on an R2 volume, and replacing a file.
 
 ## Licence
 
