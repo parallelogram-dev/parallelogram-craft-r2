@@ -1,0 +1,94 @@
+{% import '_includes/forms.twig' as forms %}
+
+{{ forms.autosuggestField({
+    label: 'Account ID'|t('p-r2'),
+    instructions: 'Shown on the R2 overview page of the Cloudflare dashboard. Needed unless an endpoint is set below.'|t('p-r2'),
+    id: 'accountId',
+    name: 'accountId',
+    class: 'ltr',
+    suggestEnvVars: true,
+    value: fs.accountId,
+    errors: fs.getErrors('accountId'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Access Key ID'|t('p-r2'),
+    instructions: 'From an R2 API token with Object Read & Write on the bucket.'|t('p-r2'),
+    id: 'accessKeyId',
+    name: 'accessKeyId',
+    class: 'ltr',
+    suggestEnvVars: true,
+    value: fs.accessKeyId,
+    required: true,
+    errors: fs.getErrors('accessKeyId'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Secret Access Key'|t('p-r2'),
+    id: 'secretAccessKey',
+    name: 'secretAccessKey',
+    class: 'ltr',
+    suggestEnvVars: true,
+    value: fs.secretAccessKey,
+    required: true,
+    errors: fs.getErrors('secretAccessKey'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Bucket'|t('p-r2'),
+    id: 'bucket',
+    name: 'bucket',
+    class: 'ltr',
+    suggestEnvVars: true,
+    value: fs.bucket,
+    required: true,
+    errors: fs.getErrors('bucket'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Subfolder'|t('p-r2'),
+    instructions: 'A folder within the bucket to use as this filesystem’s root. Leave blank for the whole bucket.'|t('p-r2'),
+    id: 'subfolder',
+    name: 'subfolder',
+    class: 'ltr',
+    suggestEnvVars: true,
+    value: fs.subfolder,
+    placeholder: 'path/to/folder',
+    errors: fs.getErrors('subfolder'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Public Base URL'|t('p-r2'),
+    instructions: 'The bucket’s custom domain, e.g. `https://cdn.example.com`. The subfolder is added to it. Leave blank if the files have no public URLs.'|t('p-r2'),
+    id: 'publicBaseUrl',
+    name: 'publicBaseUrl',
+    class: 'ltr',
+    suggestEnvVars: true,
+    value: fs.publicBaseUrl,
+    placeholder: 'https://cdn.example.com',
+    errors: fs.getErrors('publicBaseUrl'),
+}) }}
+
+<hr>
+
+{{ forms.autosuggestField({
+    label: 'Endpoint'|t('p-r2'),
+    instructions: 'Leave blank for `https://{accountId}.r2.cloudflarestorage.com`. Set it for a jurisdiction endpoint such as `https://{accountId}.eu.r2.cloudflarestorage.com`.'|t('p-r2'),
+    id: 'endpoint',
+    name: 'endpoint',
+    class: 'ltr',
+    suggestEnvVars: true,
+    value: fs.endpoint,
+    errors: fs.getErrors('endpoint'),
+}) }}
+
+{{ forms.autosuggestField({
+    label: 'Region'|t('p-r2'),
+    instructions: 'R2 expects `auto`.'|t('p-r2'),
+    id: 'region',
+    name: 'region',
+    class: 'ltr',
+    suggestEnvVars: true,
+    value: fs.region,
+    errors: fs.getErrors('region'),
+}) }}
